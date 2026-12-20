@@ -1,0 +1,1 @@
+Upload all files to a GitHub public repository root. Settings > Pages > Deploy from a branch > main / root. Open the published HTTPS URL in Android Chrome, allow microphone, and use Install app or Add to Home screen. Offline use requires successful first online load and cache installation. Test recording and export on device. App icon is a placeholder M; video logo unchanged.
