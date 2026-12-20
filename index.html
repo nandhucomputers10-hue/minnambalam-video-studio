@@ -39,7 +39,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16365c"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
 <header>
-  <b>Minnambalam Auto Video Studio V9.5 · Mobile Edition</b>
+  <b>Minnambalam Auto Video Studio V9.5 · Mobile Edition · Logo Update 2</b>
   <small style="color:#ffd44d">100% Browser Based</small>
 </header>
 <main><section id="mobileHelp"><p class="stage">Mobile · சாதன ஆதரவு</p><small id="mobileCheck"></small><p><small>மைக் அனுமதி கிடைக்காவிட்டால் போனின் Voice Recorder மூலம் பதிவு செய்து மேலே ஆடியோ கோப்பை இணைக்கவும். வீடியோ உருவாகும் வரை திரையை அணைக்க வேண்டாம்.</small></p></section>
@@ -542,7 +542,7 @@ let wc=$('wave');function waveTime(e){let r=wc.getBoundingClientRect();return cl
 
 </script>
 <script>document.getElementById('mobileCheck').textContent = 'மைக்: '+(navigator.mediaDevices?.getUserMedia && window.MediaRecorder?'Browser ஆதரவு உள்ளது (அனுமதி தேவை)':'நேரடி பதிவு ஆதரவு இல்லை')+' | Video export: '+(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream?'Browser ஆதரவு உள்ளது':'இந்த Browser-ல் Standard Export ஆதரவு இல்லை')+' | '+(window.isSecureContext?'Secure context':'HTTPS தேவைப்படலாம்');</script><script>
-if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('./sw.js').catch(console.error);
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(console.error);
 let installPrompt;const installButton=document.createElement('button');installButton.textContent='Install App';installButton.hidden=true;installButton.style.cssText='position:fixed;bottom:12px;right:12px;z-index:9999;padding:12px;background:#ffab40;color:#111;border-radius:8px';document.body.append(installButton);window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installButton.hidden=false});installButton.onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;installButton.hidden=true}};window.addEventListener('appinstalled',()=>{installButton.hidden=true});
 </script></body>
 </html>
