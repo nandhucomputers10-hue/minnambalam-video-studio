@@ -40,7 +40,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16365c"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
 <header>
-  <b>Minnambalam Auto Video Studio V9.5 · Mobile Edition · Logo Update 3 · Reporter Fix 5</b>
+  <b>Minnambalam Auto Video Studio V9.5 · Mobile Edition · Logo Update 3 · Reporter Fix 6</b>
   <small style="color:#ffd44d">100% Browser Based</small>
 </header>
 <main><section id="mobileHelp"><p class="stage">Mobile · சாதன ஆதரவு</p><small id="mobileCheck"></small><p><small>மைக் அனுமதி கிடைக்காவிட்டால் போனின் Voice Recorder மூலம் பதிவு செய்து மேலே ஆடியோ கோப்பை இணைக்கவும். வீடியோ உருவாகும் வரை திரையை அணைக்க வேண்டாம்.</small></p></section>
@@ -424,7 +424,7 @@ function finish(){
   cancelAnimationFrame(raf);
   player.pause();
   if(musicEl) musicEl.pause();
-  if(rec&&rec.state!=='inactive') rec.stop();
+  if(rec&&rec.state!=='inactive'){ $('status').textContent='வீடியோ கோப்பு சேமிப்புக்குத் தயாராகிறது…'; rec.stop(); }
   else {
     lock(false);
     $('status').textContent='Preview முடிந்தது';
@@ -468,11 +468,14 @@ async function start(exp){
       let stream=canvas.captureStream(25);
       dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
       let chunks=[];
+      const expected=introLength()+total()+outroLength();
+      const recordStart=performance.now();
       rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:canvas.width*canvas.height>1000000?5000000:2500000,audioBitsPerSecond:128000});
       rec.ondataavailable=e=>{if(e.data.size) chunks.push(e.data)};
       rec.onerror=e=>{renderError=e.error?.message||"Recorder error";finish();};
        rec.onstop=()=>{
         stream.getVideoTracks().forEach(t=>t.stop());
+        try {
         let blob=new Blob(chunks,{type:rec.mimeType});
         if(!completed||renderError||!blob.size||(performance.now()-recordStart)/1000<expected-.5){$('status').textContent=renderError||"Export முழுமையாக முடியவில்லை. மீண்டும் முயற்சிக்கவும்.";lock(false);rec=null;return;}
          if(outputURL) URL.revokeObjectURL(outputURL);
@@ -484,6 +487,7 @@ async function start(exp){
         $('result').replaceChildren(a);
         $('status').textContent=stopRequested?'பகுதி வீடியோ மட்டும்':'Export முடிந்தது!';
         lock(false); rec=null;
+        } catch(e){ $('status').textContent='Export error: '+e.message; lock(false); rec=null; }
       };
       rec.start(1000);
     }
