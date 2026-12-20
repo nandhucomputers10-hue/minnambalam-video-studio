@@ -35,11 +35,12 @@
 
 #wave{touch-action:none} input[type=file],select,audio{max-width:100%} .pic-item{min-width:0;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:760px){body{font-size:16px}header{position:static;padding:12px;flex-wrap:wrap;gap:6px}main{padding:8px}section{padding:12px;margin:10px 0}.row{gap:4px}.row>div{flex:1 1 100%;min-width:0}input,textarea,select,button{font-size:16px}input[type=file],select{width:100%}button{min-height:46px;padding:10px}.audio-tools>button{flex:1 1 44%}.edit-range{gap:6px}.edit-range label{flex:1 1 28%;min-width:0}.edit-range input{width:100%}.check-grid{gap:12px}.check-grid label{flex:1 1 100%}#scenes .thumb{width:100px;height:60px}.pic-btns button{min-height:44px;min-width:44px}canvas{height:auto}#wave{height:110px}#canvas{max-height:65vh;object-fit:contain}#result{overflow-wrap:anywhere}input[type=range]{min-height:44px}textarea{min-height:120px}}
+[hidden]{display:none!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16365c"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
 <header>
-  <b>Minnambalam Auto Video Studio V9.5 · Mobile Edition · Logo Update 3</b>
+  <b>Minnambalam Auto Video Studio V9.5 · Mobile Edition · Logo Update 3 · Reporter Update</b>
   <small style="color:#ffd44d">100% Browser Based</small>
 </header>
 <main><section id="mobileHelp"><p class="stage">Mobile · சாதன ஆதரவு</p><small id="mobileCheck"></small><p><small>மைக் அனுமதி கிடைக்காவிட்டால் போனின் Voice Recorder மூலம் பதிவு செய்து மேலே ஆடியோ கோப்பை இணைக்கவும். வீடியோ உருவாகும் வரை திரையை அணைக்க வேண்டாம்.</small></p></section>
@@ -48,7 +49,7 @@
     <div class="row">
       <div>
         <label>முதன்மைத் தலைப்பு<input id="headline" type="text" placeholder="செய்தித் தலைப்பு"></label>
-        <label>முழு குரல் பதிவு <input id="voice" type="file" accept="audio/*"></label>
+        <label>தயாரிப்பு முறை <select id="productionMode"><option value="voice">Voice Over / Mixed</option><option value="original">Original Video Mode — அசல் குரல்</option></select></label><div id="reporterUpload" hidden><label>ரிப்போர்ட்டர் வீடியோ <input id="reporterVideo" type="file" accept="video/*" multiple></label><small>தனி குரல் பதிவு தேவையில்லை. வீடியோவைத் தேர்வு செய்து Generate அழுத்தவும்.</small></div><label id="voiceLabel">முழு குரல் பதிவு <input id="voice" type="file" accept="audio/*"></label>
         <audio id="player" controls style="width:100%;margin-top:4px"></audio>
       </div>
       <div>
@@ -217,7 +218,22 @@ $('format').onchange=()=>{
   draw(0);
 };
 
+$('productionMode').onchange=()=>{
+ const original=$('productionMode').value==='original';
+ $('reporterUpload').hidden=!original; $('voiceLabel').hidden=original; player.hidden=original; $('audioEditor').hidden=original;
+};
+let reporterClips=[], reporterLoading=false;
+$('reporterVideo').onchange=async e=>{
+ reporterLoading=true; $('export').disabled=true; $('preview').disabled=true;
+ let clips=[];
+ try{for(const f of e.target.files){let v=document.createElement('video');v.preload='auto';v.playsInline=true;await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('வீடியோ திறக்க முடியவில்லை: '+f.name));v.src=URL.createObjectURL(f)});if(!Number.isFinite(v.duration)||v.duration<=0)throw Error('வீடியோ கால அளவு கிடைக்கவில்லை');clips.push({video:v,name:f.name,from:0,to:v.duration,loop:false});} reporterClips=clips; $('status').textContent=clips.length+' வீடியோ தயார்';}catch(err){reporterClips=[];$('status').textContent=err.message;}finally{reporterLoading=false;$('export').disabled=false;$('preview').disabled=false;}
+};
 function timeline(){
+ if($('productionMode').value==='original'){
+  if(reporterLoading||!reporterClips.length)throw Error('ரிப்போர்ட்டர் வீடியோ சேர்க்கவும்');
+  return [{text:'',heading:$('headline').value,start:'',images:reporterClips,mode:'interview',bgm:'0',a:0,b:reporterClips.reduce((a,p)=>a+p.to-p.from,0),va:0,vb:0,interview:true}];
+ }
+
  let ns=scenes.filter(s=>s.mode!=='interview'),D=player.duration,starts=[0];
  if(!scenes.length)throw Error('பகுதி சேர்க்கவும்');
  if(ns.length&&(!Number.isFinite(D)||!D))throw Error('குரல் பதிவு சேர்க்கவும்');
